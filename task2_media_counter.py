@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from telegram.ext import Updater, MessageHandler, Filters
+from telegram.ext import Updater, MessageHandler, Filters, CommandHandler
 
 load_dotenv()
 BOT_TOKEN = os.getenv("TOKEN")
@@ -23,7 +23,13 @@ def photo_handler(update, context):
         - Update their photo count in the `user_stats` dictionary.
         - Respond with: "Photo received! Total photos: X" (where X is the new count).
     """
-    pass
+
+    user_id = update.message.from_user.id
+    stats = user_stats.setdefault(user_id, {"photos": 0, "stickers": 0})
+    stats["photos"] += 1
+    update.message.reply_text(f"Photo saqlandi! Jami photos: {stats['photos']}")
+
+
 
 def sticker_handler(update, context):
     """
@@ -38,7 +44,10 @@ def sticker_handler(update, context):
         - Update their sticker count in the `user_stats` dictionary.
         - Respond with: "Nice sticker! Total stickers: X" (where X is the new count).
     """
-    pass
+    user_id = update.message.from_user.id
+    stats = user_stats.setdefault(user_id, {"photos": 0, "stickers": 0})
+    stats["stickers"] += 1
+    update.message.reply_text(f"sticker saqlandi! Jami sticker: {stats['stickers']}")
 
 def stats_command_handler(update, context):
     """
@@ -53,7 +62,11 @@ def stats_command_handler(update, context):
         - Send a message displaying their total photo and sticker counts.
         - Handle the case where the user has no recorded stats yet.
     """
-    pass
+    user_id = update.message.from_user.id
+    stats = user_stats.get(user_id, {"photos": 0, "stickers": 0})
+    update.message.reply_text(
+        f"Photos: {stats['photos']}\nStickers: {stats['stickers']}"
+    )
 
 def main():
     """
@@ -68,7 +81,14 @@ def main():
            - The /stats command (using CommandHandler)
         4. Start polling and keep the bot running.
     """
-    pass
+    updater = Updater(token=BOT_TOKEN)
+    dispatcher = updater.dispatcher
+
+    dispatcher.add_handler(CommandHandler("stats", stats_command_handler))
+    dispatcher.add_handler(MessageHandler(Filters.photo, photo_handler))
+    dispatcher.add_handler(MessageHandler(Filters.sticker, sticker_handler))
+    updater.start_polling()
+    updater.idle()
 
 if __name__ == '__main__':
     main()

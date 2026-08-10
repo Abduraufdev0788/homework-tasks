@@ -18,7 +18,10 @@ def document_handler(update, context):
         - Extract its file_name and file_size.
         - Send a formatted message back with these details.
     """
-    pass
+    document = update.message.document
+    if document:
+        update.message.reply_text(f"file name : {document.file_name},\nfayl hajmi : {document.file_size}")
+
 
 def audio_handler(update, context):
     """
@@ -33,7 +36,9 @@ def audio_handler(update, context):
         - Extract its duration (and other metadata if available).
         - Send a formatted message back with these details.
     """
-    pass
+    document = update.message.audio
+    update.message.reply_text(f"file name : {document.file_name},\nfayl hajmi : {document.file_size},\ndavomiyligi : {document.duration}")
+    
 
 def video_handler(update, context):
     """
@@ -48,7 +53,11 @@ def video_handler(update, context):
         - Reply with: "Video received! Please wait for processing..."
         - Send back the video file_id in a subsequent message.
     """
-    pass
+    video = update.message.video
+    update.message.reply_text("Video received! Please wait for processing...")
+    update.message.reply_video(video = video.file_id)
+
+    
 
 def invalid_file_handler(update, context):
     """
@@ -61,7 +70,8 @@ def invalid_file_handler(update, context):
     TODO:
         - Respond with an appropriate message explaining that this file type is not supported.
     """
-    pass
+    update.message.reply_text("Iltimos togri fayl yuboring")
+
 
 def main():
     """
@@ -74,7 +84,17 @@ def main():
         4. Register a fallback handler for unsupported files (e.g., animations, voice notes).
         5. Start polling and keep the bot running.
     """
-    pass
+    updater = Updater(token=BOT_TOKEN)
+    dispatcher = updater.dispatcher
+
+
+    dispatcher.add_handler(MessageHandler(Filters.audio, audio_handler))
+    dispatcher.add_handler(MessageHandler(Filters.video, video_handler))
+    dispatcher.add_handler(MessageHandler(Filters.document, document_handler))
+
+    updater.start_polling()
+    updater.idle()
+
 
 if __name__ == '__main__':
     main()

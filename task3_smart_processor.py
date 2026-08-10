@@ -18,7 +18,9 @@ def upper_handler(update, context):
         - Handle empty text edge case.
         - Convert the extracted text to uppercase and send it back.
     """
-    pass
+    text = update.message.text
+    text = text[6:]
+    update.message.reply_text(text.upper())
 
 def lower_handler(update, context):
     """
@@ -33,7 +35,9 @@ def lower_handler(update, context):
         - Handle empty text edge case.
         - Convert the extracted text to lowercase and send it back.
     """
-    pass
+    text = update.message.text
+    text = text[6:]
+    update.message.reply_text(text.lower())
 
 def count_handler(update, context):
     """
@@ -48,7 +52,13 @@ def count_handler(update, context):
         - Handle empty text edge case.
         - Count the number of words in the text and send back "Word count: X".
     """
-    pass
+    text = update.message.text 
+    text = text[6:]
+    text = text.split(" ")
+
+    count_text = len(text)
+
+    update.message.reply_text(f"Word count: {count_text}")
 
 def reverse_handler(update, context):
     """
@@ -63,7 +73,8 @@ def reverse_handler(update, context):
         - Handle empty text edge case.
         - Reverse the extracted text and send it back.
     """
-    pass
+    text = update.message.text[8:]
+    update.message.reply_text(text[::-1])
 
 def fallback_handler(update, context):
     """
@@ -76,7 +87,7 @@ def fallback_handler(update, context):
     TODO:
         - Send a help message explaining the available commands: UPPER:, LOWER:, COUNT:, REVERSE:
     """
-    pass
+    update.message.reply_text("Commands: UPPER:, LOWER:, COUNT:, REVERSE:")
 
 def main():
     """
@@ -89,7 +100,18 @@ def main():
         4. Register a fallback handler for any other text messages.
         5. Start polling and keep the bot running.
     """
-    pass
+    updater = Updater(token=BOT_TOKEN)
+    dispatcher = updater.dispatcher
+
+    dispatcher.add_handler(MessageHandler(Filters.text, fallback_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex(r"^UPPER:"), upper_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex(r"^LOWER:"), lower_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex(r"^COUNT:"), count_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex(r"^REVERSE:"), reverse_handler))
+
+
+    updater.start_polling()
+    updater.idle()
 
 if __name__ == '__main__':
     main()
