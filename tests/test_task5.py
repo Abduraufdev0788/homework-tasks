@@ -5,6 +5,7 @@ import task5_quiz_bot as task5
 def create_mock_update(user_id=123, text=None, has_photo=False, has_sticker=False):
     update = MagicMock()
     update.message.from_user.id = user_id
+    update.message.chat.id = 1234567
     update.message.text = text
     update.message.photo = ["mock_photo"] if has_photo else []
     update.message.sticker = "mock_sticker" if has_sticker else None
@@ -27,7 +28,7 @@ def test_start_quiz_handler():
     assert task5.quiz_states[123]['score'] == 0
     
     # First question should be asked
-    reply = update.message.reply_text.call_args[0][0]
+    reply = context.bot.send_message.call_args[1]['text']
     assert "What is the capital of France?" in reply
 
 def test_answer_handler_correct():
@@ -53,7 +54,10 @@ def test_distraction_handler():
     context = MagicMock()
     
     task5.distraction_handler(update, context)
-    update.message.reply_text.assert_called_once_with("Please focus on the quiz!")
+    context.bot.send_message.assert_called_once_with(
+        chat_id=update.message.chat.id,
+        text="Please focus on the quiz!"
+    )
 
 def test_unrelated_text_handler():
     # Setup state
@@ -63,7 +67,10 @@ def test_unrelated_text_handler():
     context = MagicMock()
     
     task5.unrelated_text_handler(update, context)
-    update.message.reply_text.assert_called_once_with("Please answer with A, B, C, or D.")
+    context.bot.send_message.assert_called_once_with(
+        chat_id=update.message.chat.id,
+        text="Please answer with A, B, C, or D."
+    )
 
 def test_reset_command_handler():
     # Setup state
@@ -75,4 +82,7 @@ def test_reset_command_handler():
     task5.reset_command_handler(update, context)
     
     assert 123 not in task5.quiz_states
-    update.message.reply_text.assert_called_once_with("Quiz has been reset.")
+    context.bot.send_message.assert_called_once_with(
+        chat_id=update.message.chat.id,
+        text="Quiz has been reset."
+    )

@@ -20,7 +20,10 @@ def document_handler(update, context):
     """
     document = update.message.document
     if document:
-        update.message.reply_text(f"file name : {document.file_name},\nfayl hajmi : {document.file_size}")
+        context.bot.send_message(
+            chat_id=update.message.chat.id,
+            text=f"file name : {document.file_name},\nfayl hajmi : {document.file_size}"
+        )
 
 
 def audio_handler(update, context):
@@ -37,7 +40,10 @@ def audio_handler(update, context):
         - Send a formatted message back with these details.
     """
     document = update.message.audio
-    update.message.reply_text(f"file name : {document.file_name},\nfayl hajmi : {document.file_size},\ndavomiyligi : {document.duration}")
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text=f"file name : {document.file_name},\nfayl hajmi : {document.file_size},\ndavomiyligi : {document.duration}"
+    )
     
 
 def video_handler(update, context):
@@ -54,8 +60,14 @@ def video_handler(update, context):
         - Send back the video file_id in a subsequent message.
     """
     video = update.message.video
-    update.message.reply_text("Video received! Please wait for processing...")
-    update.message.reply_video(video = video.file_id)
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text="Video received! Please wait for processing..."
+    )
+    context.bot.send_video(
+        chat_id=update.message.chat.id,
+        video=video.file_id
+    )
 
     
 
@@ -70,7 +82,10 @@ def invalid_file_handler(update, context):
     TODO:
         - Respond with an appropriate message explaining that this file type is not supported.
     """
-    update.message.reply_text("Iltimos togri fayl yuboring")
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text="Iltimos togri fayl yuboring"
+    )
 
 
 def main():

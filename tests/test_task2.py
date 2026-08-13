@@ -5,6 +5,7 @@ import task2_media_counter as task2
 def create_mock_update(user_id=123, has_photo=False, has_sticker=False):
     update = MagicMock()
     update.message.from_user.id = user_id
+    update.message.chat.id = 1234567
     update.message.photo = ["mock_photo_obj"] if has_photo else []
     update.message.sticker = "mock_sticker_obj" if has_sticker else None
     return update
@@ -20,11 +21,17 @@ def test_photo_handler():
     
     # First photo
     task2.photo_handler(update, context)
-    update.message.reply_text.assert_called_with("Photo received! Total photos: 1")
+    context.bot.send_message.assert_called_with(
+        chat_id=update.message.chat.id,
+        text="Photo received! Total photos: 1"
+    )
     
     # Second photo
     task2.photo_handler(update, context)
-    update.message.reply_text.assert_called_with("Photo received! Total photos: 2")
+    context.bot.send_message.assert_called_with(
+        chat_id=update.message.chat.id,
+        text="Photo received! Total photos: 2"
+    )
     
     assert task2.user_stats[1]['photos'] == 2
 
@@ -33,7 +40,10 @@ def test_sticker_handler():
     context = MagicMock()
     
     task2.sticker_handler(update, context)
-    update.message.reply_text.assert_called_with("Nice sticker! Total stickers: 1")
+    context.bot.send_message.assert_called_with(
+        chat_id=update.message.chat.id,
+        text="Nice sticker! Total stickers: 1"
+    )
     
     assert task2.user_stats[2]['stickers'] == 1
 
@@ -47,5 +57,5 @@ def test_stats_command_handler():
     task2.stats_command_handler(update, context)
     
     # Check that the reply contains the correct counts
-    reply_args = update.message.reply_text.call_args[0][0]
-    assert "5" in reply_args and "3" in reply_args
+    reply_kwargs = context.bot.send_message.call_args[1]
+    assert "5" in reply_kwargs['text'] and "3" in reply_kwargs['text']

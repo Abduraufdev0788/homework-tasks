@@ -8,6 +8,7 @@ def create_mock_update(text):
     """Helper to create a mock update object with text."""
     update = MagicMock()
     update.message.text = text
+    update.message.chat.id = 1234567
     return update
 
 def test_hello_handler():
@@ -17,7 +18,10 @@ def test_hello_handler():
     
     hello_handler(update, context)
     
-    update.message.reply_text.assert_called_once_with("Hello! How can I help you today?")
+    context.bot.send_message.assert_called_once_with(
+        chat_id = update.message.chat.id,
+        text = "Hello! How can I help you today?",
+    )
 
 def test_bye_handler():
     """Test if bye_handler responds correctly to 'bye'."""
@@ -26,7 +30,10 @@ def test_bye_handler():
     
     bye_handler(update, context)
     
-    update.message.reply_text.assert_called_once_with("Goodbye! Have a great day!")
+    context.bot.send_message.assert_called_once_with(
+        chat_id = update.message.chat.id,
+        text = "Goodbye! Have a great day!",
+    )
 
 def test_echo_handler():
     """Test if echo_handler echoes back the exact same text."""
@@ -36,4 +43,7 @@ def test_echo_handler():
     
     echo_handler(update, context)
     
-    update.message.reply_text.assert_called_once_with(text)
+    context.bot.send_message.assert_called_once_with(
+        chat_id = update.message.chat.id,
+        text = text,
+    )

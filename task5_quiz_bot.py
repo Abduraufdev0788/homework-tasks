@@ -38,7 +38,16 @@ def start_quiz_handler(update, context):
         - Initialize their state in `quiz_states` (current_question_index=0, score=0).
         - Send the first question from the QUESTIONS list.
     """
-    pass
+    user_id = update.message.from_user.id
+    if user_id not in quiz_states:
+        quiz_states[user_id] = {'current_question_index': 0, 'score': 0}
+        
+    question_index = quiz_states[user_id]['current_question_index']
+    question_text = QUESTIONS[question_index]['question']
+    context.bot.send_message(
+        chat_id=update.message.chat.id, 
+        text=question_text
+    )
 
 def answer_handler(update, context):
     """
@@ -55,7 +64,32 @@ def answer_handler(update, context):
         - Move to the next question, or display the final score if the quiz is finished.
         - Clean up the user's state when finished.
     """
-    pass
+    user_id = update.message.from_user.id
+    if user_id not in quiz_states:
+        return
+        
+    state = quiz_states[user_id]
+    question_index = state['current_question_index']
+    
+    if question_index >= len(QUESTIONS):
+        return
+        
+    correct_answer = QUESTIONS[question_index]['answer']
+    user_answer = update.message.text.upper().strip()
+    
+    if user_answer == correct_answer:
+        state['score'] += 1
+        
+    state['current_question_index'] += 1
+    
+    if state['current_question_index'] < len(QUESTIONS):
+        next_question = QUESTIONS[state['current_question_index']]['question']
+        context.bot.send_message(chat_id=update.message.chat.id, text=next_question)
+    else:
+        score = state['score']
+        total = len(QUESTIONS)
+        context.bot.send_message(chat_id=update.message.chat.id, text=f"Quiz finished! Your score is {score}/{total}.")
+        del quiz_states[user_id]
 
 def distraction_handler(update, context):
     """
@@ -69,7 +103,9 @@ def distraction_handler(update, context):
         - Check if the user is currently taking the quiz.
         - If so, respond with: "Please focus on the quiz!"
     """
-    pass
+    user_id = update.message.from_user.id
+    if user_id in quiz_states:
+        context.bot.send_message(chat_id=update.message.chat.id, text="Please focus on the quiz!")
 
 def unrelated_text_handler(update, context):
     """
@@ -83,7 +119,9 @@ def unrelated_text_handler(update, context):
         - Check if the user is currently taking the quiz.
         - If they are, remind them to answer with A, B, C, or D.
     """
-    pass
+    user_id = update.message.from_user.id
+    if user_id in quiz_states:
+        context.bot.send_message(chat_id=update.message.chat.id, text="Please answer with A, B, C, or D.")
 
 def reset_command_handler(update, context):
     """
@@ -97,7 +135,10 @@ def reset_command_handler(update, context):
         - Reset the user's state in `quiz_states`.
         - Send a message indicating the quiz was reset.
     """
-    pass
+    user_id = update.message.from_user.id
+    if user_id in quiz_states:
+        del quiz_states[user_id]
+    context.bot.send_message(chat_id=update.message.chat.id, text="Quiz has been reset.")
 
 def main():
     """
@@ -114,7 +155,17 @@ def main():
            - /reset command (CommandHandler)
         4. Start polling and keep the bot running.
     """
-    pass
+    updater = Updater(token=BOT_TOKEN)
+    dispatcher = updater.dispatcher
+
+    dispatcher.add_handler(CommandHandler("reset", reset_command_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex(r"^(?i)start quiz$"), start_quiz_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex(r"^(?i)[A-D]$"), answer_handler))
+    dispatcher.add_handler(MessageHandler(Filters.photo | Filters.sticker, distraction_handler))
+    dispatcher.add_handler(MessageHandler(Filters.text, unrelated_text_handler))
+
+    updater.start_polling()
+    updater.idle()
 
 if __name__ == '__main__':
     main()

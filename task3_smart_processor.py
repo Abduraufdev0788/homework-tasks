@@ -20,7 +20,10 @@ def upper_handler(update, context):
     """
     text = update.message.text
     text = text[6:]
-    update.message.reply_text(text.upper())
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text=text.upper()
+    )
 
 def lower_handler(update, context):
     """
@@ -37,7 +40,10 @@ def lower_handler(update, context):
     """
     text = update.message.text
     text = text[6:]
-    update.message.reply_text(text.lower())
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text=text.lower()
+    )
 
 def count_handler(update, context):
     """
@@ -58,7 +64,10 @@ def count_handler(update, context):
 
     count_text = len(text)
 
-    update.message.reply_text(f"Word count: {count_text}")
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text=f"Word count: {count_text}"
+    )
 
 def reverse_handler(update, context):
     """
@@ -74,7 +83,10 @@ def reverse_handler(update, context):
         - Reverse the extracted text and send it back.
     """
     text = update.message.text[8:]
-    update.message.reply_text(text[::-1])
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text=text[::-1]
+    )
 
 def fallback_handler(update, context):
     """
@@ -87,7 +99,10 @@ def fallback_handler(update, context):
     TODO:
         - Send a help message explaining the available commands: UPPER:, LOWER:, COUNT:, REVERSE:
     """
-    update.message.reply_text("Commands: UPPER:, LOWER:, COUNT:, REVERSE:")
+    context.bot.send_message(
+        chat_id=update.message.chat.id,
+        text="Commands: UPPER:, LOWER:, COUNT:, REVERSE:"
+    )
 
 def main():
     """

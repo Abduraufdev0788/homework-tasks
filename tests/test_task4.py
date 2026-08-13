@@ -4,6 +4,7 @@ from task4_file_manager import document_handler, audio_handler, video_handler, i
 
 def create_mock_update():
     update = MagicMock()
+    update.message.chat.id = 1234567
     return update
 
 def test_document_handler():
@@ -14,7 +15,7 @@ def test_document_handler():
     
     document_handler(update, context)
     
-    reply = update.message.reply_text.call_args[0][0]
+    reply = context.bot.send_message.call_args[1]['text']
     assert "test.pdf" in reply
     assert "1024" in str(reply)
 
@@ -25,7 +26,7 @@ def test_audio_handler():
     
     audio_handler(update, context)
     
-    reply = update.message.reply_text.call_args[0][0]
+    reply = context.bot.send_message.call_args[1]['text']
     assert "120" in str(reply)
 
 def test_video_handler():
@@ -36,6 +37,12 @@ def test_video_handler():
     video_handler(update, context)
     
     # Should reply with "Video received! Please wait..."
-    update.message.reply_text.assert_called_with("Video received! Please wait for processing...")
+    context.bot.send_message.assert_called_with(
+        chat_id=update.message.chat.id,
+        text="Video received! Please wait for processing..."
+    )
     # Should send the video file_id back
-    update.message.reply_video.assert_called_with(video="video_file_123")
+    context.bot.send_video.assert_called_with(
+        chat_id=update.message.chat.id,
+        video="video_file_123"
+    )

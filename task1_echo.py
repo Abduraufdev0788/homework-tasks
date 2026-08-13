@@ -21,7 +21,10 @@ def hello_handler(update, context):
     text = update.message.text
 
     if "hello" in text.lower():
-        update.message.reply_text("Hello! How can I help you today?") 
+        context.bot.send_message(
+            chat_id = update.message.chat.id,
+            text = "Hello! How can I help you today?",
+        ) 
 
 
 def bye_handler(update, context):
@@ -39,20 +42,17 @@ def bye_handler(update, context):
     text = update.message.text
     
     if "bye" in text.lower():
-        update.message.reply_text("Goodbye! Have a great day!") 
+        context.bot.send_message(
+            chat_id = update.message.chat.id,
+            text = "Goodbye! Have a great day!",
+        ) 
 
 def echo_handler(update, context):
 
-    text = update.message.text
-
-    if "hello" in text.lower():
-        return hello_handler(update, context)
-    
-    elif "bye" in text.lower():
-        return bye_handler(update, context)
-
-    else:
-        update.message.reply_text(text)
+    context.bot.send_message(
+        chat_id = update.message.chat.id,
+        text = update.message.text,
+    )   
 
 def main():
     """
@@ -71,6 +71,8 @@ def main():
 
 
     dispatcher.add_handler(MessageHandler(Filters.text, echo_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex("hello"), hello_handler))
+    dispatcher.add_handler(MessageHandler(Filters.regex("bye"), bye_handler))
 
 
     updater.start_polling()
