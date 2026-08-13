@@ -18,13 +18,7 @@ def hello_handler(update, context):
         - Check if the message contains "hello"
         - Respond with "Hello! How can I help you today?"
     """
-    text = update.message.text
-
-    if "hello" in text.lower():
-        context.bot.send_message(
-            chat_id = update.message.chat.id,
-            text = "Hello! How can I help you today?",
-        ) 
+    pass
 
 
 def bye_handler(update, context):
@@ -39,20 +33,10 @@ def bye_handler(update, context):
         - Check if the message contains "bye"
         - Respond with "Goodbye! Have a great day!"
     """
-    text = update.message.text
-    
-    if "bye" in text.lower():
-        context.bot.send_message(
-            chat_id = update.message.chat.id,
-            text = "Goodbye! Have a great day!",
-        ) 
+    pass    
 
 def echo_handler(update, context):
-
-    context.bot.send_message(
-        chat_id = update.message.chat.id,
-        text = update.message.text,
-    )   
+    pass    
 
 def main():
     """
@@ -66,17 +50,8 @@ def main():
         4. Start polling using updater.start_polling().
         5. Keep the bot running using updater.idle().
     """
-    updater = Updater(token=BOT_TOKEN)
-    dispatcher = updater.dispatcher
-
-
-    dispatcher.add_handler(MessageHandler(Filters.text, echo_handler))
-    dispatcher.add_handler(MessageHandler(Filters.regex("hello"), hello_handler))
-    dispatcher.add_handler(MessageHandler(Filters.regex("bye"), bye_handler))
-
-
-    updater.start_polling()
-    updater.idle()
+    pass
+    
     
 
 if __name__ == '__main__':

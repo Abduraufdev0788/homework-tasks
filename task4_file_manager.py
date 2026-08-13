@@ -18,12 +18,7 @@ def document_handler(update, context):
         - Extract its file_name and file_size.
         - Send a formatted message back with these details.
     """
-    document = update.message.document
-    if document:
-        context.bot.send_message(
-            chat_id=update.message.chat.id,
-            text=f"file name : {document.file_name},\nfayl hajmi : {document.file_size}"
-        )
+    pass
 
 
 def audio_handler(update, context):
@@ -39,11 +34,7 @@ def audio_handler(update, context):
         - Extract its duration (and other metadata if available).
         - Send a formatted message back with these details.
     """
-    document = update.message.audio
-    context.bot.send_message(
-        chat_id=update.message.chat.id,
-        text=f"file name : {document.file_name},\nfayl hajmi : {document.file_size},\ndavomiyligi : {document.duration}"
-    )
+    pass
     
 
 def video_handler(update, context):
@@ -59,15 +50,7 @@ def video_handler(update, context):
         - Reply with: "Video received! Please wait for processing..."
         - Send back the video file_id in a subsequent message.
     """
-    video = update.message.video
-    context.bot.send_message(
-        chat_id=update.message.chat.id,
-        text="Video received! Please wait for processing..."
-    )
-    context.bot.send_video(
-        chat_id=update.message.chat.id,
-        video=video.file_id
-    )
+    pass    
 
     
 
@@ -82,10 +65,7 @@ def invalid_file_handler(update, context):
     TODO:
         - Respond with an appropriate message explaining that this file type is not supported.
     """
-    context.bot.send_message(
-        chat_id=update.message.chat.id,
-        text="Iltimos togri fayl yuboring"
-    )
+    pass
 
 
 def main():
@@ -99,16 +79,7 @@ def main():
         4. Register a fallback handler for unsupported files (e.g., animations, voice notes).
         5. Start polling and keep the bot running.
     """
-    updater = Updater(token=BOT_TOKEN)
-    dispatcher = updater.dispatcher
-
-
-    dispatcher.add_handler(MessageHandler(Filters.audio, audio_handler))
-    dispatcher.add_handler(MessageHandler(Filters.video, video_handler))
-    dispatcher.add_handler(MessageHandler(Filters.document, document_handler))
-
-    updater.start_polling()
-    updater.idle()
+    pass    
 
 
 if __name__ == '__main__':
